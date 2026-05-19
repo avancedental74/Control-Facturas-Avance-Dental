@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de Facturas — Clínica Dental</title>
+<style>
+  :root {
+    --bg: #f6f5f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: #dddbd3;
+    --border2: #cbc9c1;
+    --text: #1a1a18;
+    --text2: #5a5950;
+    --text3: #8a8880;
+    --accent: #1a5c3a;
+    --accent-light: #e8f3ed;
+    --accent-mid: #2e7d52;
+    --amber: #92600a;
+    --amber-bg: #fef3dc;
+    --red: #8b1a1a;
+    --red-bg: #fdeaea;
+    --blue: #1a3d6b;
+    --blue-bg: #e8f0fb;
+    --purple: #4a2080;
+    --purple-bg: #f0ebfa;
+    --font: 'Georgia', 'Times New Roman', serif;
+    --sans: -apple-system, 'Segoe UI', sans-serif;
+    --radius: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* SIDEBAR */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 220px;
+    min-height: 100vh;
+    background: var(--text);
+    color: #e8e6df;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-logo {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .sidebar-logo h1 {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: normal;
+    color: #f0ede5;
+    line-height: 1.4;
+  }
+
+  .sidebar-logo span {
+    display: block;
+    font-family: var(--sans);
+    font-size: 11px;
+    color: #8a8880;
+    margin-top: 4px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .nav-section {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+
+  .nav-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #6a6860;
+    padding: 8px 20px 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    cursor: pointer;
+    color: #b0ae a8;
+    color: #b0aea8;
+    font-size: 13px;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: #f0ede5; }
+
+  .nav-item.active {
+    background: rgba(46,125,82,0.2);
+    color: #7ecfa0;
+    border-left-color: #2e7d52;
+  }
+
+  .nav-item .badge {
+    margin-left: auto;
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  .nav-item .badge.orange { background: #c67c00; }
+  .nav-item .badge.green { background: #1a7a3a; }
+
+  .nav-icon { width: 16px; text-align: center; opacity: 0.8; }
+
+  /* MAIN */
+  .main {
+    flex: 1;
+    padding: 28px 32px;
+    max-width: 1100px;
+    overflow-x: hidden;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* PAGE HEADER */
+  .page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .page-title {
+    font-family: var(--font);
+    font-size: 22px;
+    font-weight: normal;
+    color: var(--text);
+  }
+
+  .page-subtitle { font-size: 13px; color: var(--text3); margin-top: 3px; }
+
+  /* ALERTS */
+  .alert {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    font-size: 13px;
+    border: 1px solid;
+  }
+
+  .alert-red { background: var(--red-bg); border-color: #f5c0c0; color: var(--red); }
+  .alert-orange { background: var(--amber-bg); border-color: #f5d9a0; color: var(--amber); }
+  .alert-blue { background: var(--blue-bg); border-color: #c0d4f5; color: var(--blue); }
+  .alert-green { background: var(--accent-light); border-color: #b0d8c0; color: var(--accent); }
+
+  .alert-icon { font-size: 16px; flex-shrink: 0; }
+  .alert-text { flex: 1; }
+  .alert-close { cursor: pointer; opacity: 0.5; font-size: 18px; line-height: 1; }
+  .alert-close:hover { opacity: 1; }
+
+  /* STAT CARDS */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    position: relative;
+  }
+
+  .stat-card .stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+
+  .stat-card .stat-value {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .stat-card .stat-sub {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 6px;
+  }
+
+  .stat-card.green .stat-value { color: var(--accent-mid); }
+  .stat-card.red .stat-value { color: var(--red); }
+  .stat-card.orange .stat-value { color: var(--amber); }
+  .stat-card.blue .stat-value { color: var(--blue); }
+
+  /* FILTERS BAR */
+  .filters-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    align-items: center;
+  }
+
+  .filters-bar select,
+  .filters-bar input[type="text"] {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-family: var(--sans);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .filters-bar select:focus,
+  .filters-bar input[type="text"]:focus {
+    border-color: var(--accent-mid);
+  }
+
+  .filters-bar input[type="text"] { min-width: 200px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+
+  .btn:hover { background: var(--surface2); border-color: var(--border2); color: var(--text); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .btn-primary:hover { background: var(--accent-mid); border-color: var(--accent-mid); color: #fff; }
+
+  .filters-label {
+    font-size: 12px;
+    color: var(--text3);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* TABLE */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .table-title { font-size: 13px; font-weight: 600; color: var(--text2); }
+  .table-count { font-size: 12px; color: var(--text3); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead th {
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text3);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  thead th:hover { color: var(--text); }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--accent-light); }
+
+  td {
+    padding: 10px 12px;
+    color: var(--text2);
+    vertical-align: middle;
+  }
+
+  td.mono { font-family: 'Courier New', monospace; font-size: 12px; }
+  td.bold { font-weight: 600; color: var(--text); }
+  td.right { text-align: right; }
+  td.amount { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; color: var(--text); }
+
+  .drive-link {
+    color: var(--accent-mid);
+    text-decoration: none;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .drive-link:hover { text-decoration: underline; }
+
+  /* BADGES */
+  .badge-status {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badge-valida { background: var(--accent-light); color: var(--accent); }
+  .badge-pendiente { background: var(--amber-bg); color: var(--amber); }
+  .badge-excluida { background: var(--red-bg); color: var(--red); }
+  .badge-duplicada { background: #f0ebfa; color: var(--purple); }
+  .badge-dudosa { background: #fff3e0; color: #8b5e00; }
+
+  .badge-cat {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    background: var(--surface2);
+    color: var(--text3);
+    border: 1px solid var(--border);
+  }
+
+  /* ALERT BADGE in tables */
+  .alert-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    color: var(--amber);
+  }
+
+  /* PAGINATION */
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .pag-controls { display: flex; gap: 4px; }
+
+  .pag-btn {
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    background: var(--surface);
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .pag-btn:hover { background: var(--surface2); }
+  .pag-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* SUMMARY SECTION */
+  .section { margin-bottom: 28px; }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* TRIMESTRE CARDS */
+  .trimestre-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .trim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .trim-card-header {
+    padding: 12px 16px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .trim-card-body { padding: 12px 16px; }
+
+  .trim-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .trim-row:last-child { border-bottom: none; }
+  .trim-row .label { color: var(--text3); }
+  .trim-row .value { font-weight: 500; color: var(--text); }
+  .trim-row .value.highlight { color: var(--accent-mid); font-weight: 600; }
+  .trim-row .value.warn { color: var(--amber); }
+
+  /* CATEGORY BAR */
+  .cat-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cat-row {
+    display: grid;
+    grid-template-columns: 180px 1fr 90px;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .cat-name { color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .bar-track {
+    background: var(--surface2);
+    border-radius: 3px;
+    height: 8px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--accent-mid);
+    transition: width 0.4s ease;
+  }
+
+  .cat-amount { text-align: right; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+
+  /* DOCTOR SECTION */
+  .doctor-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .doctor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .doctor-info { display: flex; align-items: center; gap: 12px; }
+
+  .doctor-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .doctor-name { font-weight: 600; font-size: 14px; color: var(--text); }
+  .doctor-nif { font-size: 12px; color: var(--text3); }
+
+  .doctor-totals { display: flex; gap: 24px; font-size: 13px; }
+
+  .dtotal { text-align: right; }
+  .dtotal .dl { font-size: 11px; color: var(--text3); }
+  .dtotal .dv { font-weight: 600; color: var(--text); }
+  .dtotal .dv.irpf { color: var(--accent-mid); }
+
+  .doctor-body { padding: 0; display: none; }
+  .doctor-body.open { display: block; }
+
+  /* SEARCH BAR */
+  .search-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    align-items: center;
+  }
+
+  .search-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: var(--sans);
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+  }
+
+  .search-input:focus { border-color: var(--accent-mid); }
+
+  /* DOWNLOAD SECTION */
+  .download-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+
+  .download-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+
+  .download-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+  .download-card p { font-size: 12px; color: var(--text3); margin-bottom: 14px; line-height: 1.5; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .sidebar { width: 60px; }
+    .sidebar-logo, .nav-label, .nav-item span { display: none; }
+    .nav-item { justify-content: center; padding: 12px; }
+    .main { padding: 16px; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    .doctor-totals { display: none; }
+    .cat-row { grid-template-columns: 130px 1fr 80px; }
+  }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text3);
+    font-size: 14px;
+  }
+
+  .empty svg { margin-bottom: 12px; opacity: 0.3; }
+
+  /* MODAL OVERLAY (for detail view) */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 12px;
+    width: 580px;
+    max-width: 95vw;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+  }
+
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+  }
+
+  .modal-header h3 { font-size: 16px; font-family: var(--font); font-weight: normal; }
+  .modal-body { padding: 20px 24px; }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row .dl { color: var(--text3); }
+  .detail-row .dv { font-weight: 500; color: var(--text); text-align: right; }
+
+  /* TOP BAR */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding: 12px 0;
+  }
+
+  .topbar-right { display: flex; gap: 10px; align-items: center; }
+  .last-update { font-size: 12px; color: var(--text3); }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>Clínica Dental</h1>
+    <span>Panel de Facturas</span>
+  </div>
+
+  <nav>
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <a class="nav-item active" data-page="inicio" onclick="showPage('inicio',this)">
+        <span class="nav-icon">⊞</span>
+        <span>Inicio</span>
+      </a>
+      <a class="nav-item" data-page="pendientes" onclick="showPage('pendientes',this)">
+        <span class="nav-icon">⏳</span>
+        <span>Por revisar</span>
+        <span class="badge" id="badge-pendientes">3</span>
+      </a>
+      <a class="nav-item" data-page="validas" onclick="showPage('validas',this)">
+        <span class="nav-icon">✓</span>
+        <span>Válidas</span>
+        <span class="badge green" id="badge-validas">42</span>
+      </a>
+      <a class="nav-item" data-page="excluidas" onclick="showPage('excluidas',this)">
+        <span class="nav-icon">⊗</span>
+        <span>Excluidas</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Análisis</div>
+      <a class="nav-item" data-page="doctores" onclick="showPage('doctores',this)">
+        <span class="nav-icon">⚕</span>
+        <span>Doctores</span>
+        <span class="badge orange" id="badge-alertas-doc">1</span>
+      </a>
+      <a class="nav-item" data-page="trimestres" onclick="showPage('trimestres',this)">
+        <span class="nav-icon">◷</span>
+        <span>Trimestres</span>
+      </a>
+      <a class="nav-item" data-page="categorias" onclick="showPage('categorias',this)">
+        <span class="nav-icon">▤</span>
+        <span>Categorías</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Herramientas</div>
+      <a class="nav-item" data-page="buscar" onclick="showPage('buscar',this)">
+        <span class="nav-icon">⌕</span>
+        <span>Buscador</span>
+      </a>
+      <a class="nav-item" data-page="descargas" onclick="showPage('descargas',this)">
+        <span class="nav-icon">↓</span>
+        <span>Descargas</span>
+      </a>
+    </div>
+  </nav>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- ==================== INICIO ==================== -->
+<section class="page active" id="page-inicio">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Resumen general</h2>
+      <p class="page-subtitle" id="resumen-fecha">Datos actualizados: — Cargando datos...</p>
+    </div>
+    <div class="topbar-right">
+      <span class="last-update" id="last-update-text"></span>
+      <button class="btn" onclick="loadData()">↺ Actualizar</button>
+    </div>
+  </div>
+
+  <!-- ALERTS -->
+  <div id="alerts-container"></div>
+
+  <!-- STAT CARDS -->
+  <div class="stat-grid" id="stat-grid">
+    <div class="stat-card green">
+      <div class="stat-label">Gastos válidos (año actual)</div>
+      <div class="stat-value" id="stat-total">—</div>
+      <div class="stat-sub" id="stat-total-sub">facturas registradas</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-label">Por revisar</div>
+      <div class="stat-value" id="stat-pendientes">—</div>
+      <div class="stat-sub">documentos pendientes</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">IRPF retenido (año)</div>
+      <div class="stat-value" id="stat-irpf">—</div>
+      <div class="stat-sub">doctores + alquiler</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Alertas activas</div>
+      <div class="stat-value" id="stat-alertas">—</div>
+      <div class="stat-sub">requieren atención</div>
+    </div>
+  </div>
+
+  <!-- TRIMESTRE ACTUAL -->
+  <div class="section">
+    <div class="section-title">Trimestre actual</div>
+    <div class="trimestre-grid" id="trim-current"></div>
+  </div>
+
+  <!-- ÚLTIMAS FACTURAS -->
+  <div class="section">
+    <div class="section-title">Últimas facturas procesadas</div>
+    <div class="table-wrap">
+      <div class="table-header">
+        <span class="table-title">Recientes</span>
+        <span class="table-count" id="recientes-count"></span>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Estado</th>
+              <th>Fecha</th>
+              <th>Proveedor</th>
+              <th>N.º Factura</th>
+              <th>Categoría</th>
+              <th class="right">Total</th>
+              <th>Archivo</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-recientes"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== POR REVISAR ==================== -->
+<section class="page" id="page-pendientes">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Documentos por revisar</h2>
+      <p class="page-subtitle">Estos documentos requieren validación antes de incluirse en totales fiscales</p>
+    </div>
+  </div>
+
+  <div class="alert alert-red">
+    <span class="alert-icon">⚠</span>
+    <span class="alert-text">Los documentos en esta lista <strong>no están incluidos en los totales fiscales</strong> hasta que sean validados manualmente.</span>
+  </div>
+
+  <div class="filters-bar">
+    <span class="filters-label">Filtrar:</span>
+    <select id="filter-pend-year" onchange="filterTable('pendientes')">
+      <option value="">Todos los años</option>
+      <option value="2025">2025</option>
+      <option value="2026">2026</option>
+    </select>
+    <select id="filter-pend-trim" onchange="filterTable('pendientes')">
+      <option value="">Todos los trimestres</option>
+      <option value="Q1">Q1</option>
+      <option value="Q2">Q2</option>
+      <option value="Q3">Q3</option>
+      <option value="Q4">Q4</option>
+    </select>
+    <input type="text" id="filter-pend-search" placeholder="Buscar proveedor..." oninput="filterTable('pendientes')">
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-header">
+      <span class="table-title">Pendientes de revisión</span>
+      <span class="table-count" id="count-pendientes">0 documentos</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Fecha recep.</th>
+            <th>Proveedor</th>
+            <th>Tipo doc.</th>
+            <th>Motivo</th>
+            <th>Trimestre</th>
+            <th class="right">Importe aprox.</th>
+            <th>Archivo</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-pendientes"></tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <span id="pag-pendientes-info">—</span>
+      <div class="pag-controls" id="pag-pendientes"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== VÁLIDAS ==================== -->
+<section class="page" id="page-validas">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Facturas válidas</h2>
+      <p class="page-subtitle">Facturas de cargo confirmadas, incluidas en los totales fiscales</p>
+    </div>
+    <button class="btn btn-primary" onclick="exportCSV('validas')">↓ Exportar CSV</button>
+  </div>
+
+  <div class="filters-bar">
+    <span class="filters-label">Filtrar:</span>
+    <select id="filter-val-year" onchange="filterTable('validas')">
+      <option value="">Todos los años</option>
+      <option value="2025">2025</option>
+    </select>
+    <select id="filter-val-trim" onchange="filterTable('validas')">
+      <option value="">Todos los trimestres</option>
+      <option value="Q1-2025">Q1-2025</option>
+      <option value="Q2-2025">Q2-2025</option>
+      <option value="Q3-2025">Q3-2025</option>
+      <option value="Q4-2025">Q4-2025</option>
+    </select>
+    <select id="filter-val-cat" onchange="filterTable('validas')">
+      <option value="">Todas las categorías</option>
+      <option value="Material_Clinico">Material Clínico</option>
+      <option value="Laboratorio_Protetico">Laboratorio Protésico</option>
+      <option value="Doctores_Autonomos">Doctores Autónomos</option>
+      <option value="Alquiler">Alquiler</option>
+      <option value="Suministros">Suministros</option>
+      <option value="Software">Software</option>
+      <option value="Seguros">Seguros</option>
+      <option value="Gestoria_Asesoria">Gestoría/Asesoría</option>
+      <option value="Otros_Gastos">Otros</option>
+    </select>
+    <input type="text" id="filter-val-search" placeholder="Proveedor o N.º factura..." oninput="filterTable('validas')">
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-header">
+      <span class="table-title">Facturas válidas</span>
+      <span class="table-count" id="count-validas">0 facturas</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortTable('validas','fecha_emision')">Fecha ↕</th>
+            <th onclick="sortTable('validas','proveedor')">Proveedor ↕</th>
+            <th>N.º Factura</th>
+            <th>Categoría</th>
+            <th class="right" onclick="sortTable('validas','base')">Base ↕</th>
+            <th class="right">IVA</th>
+            <th class="right">IRPF</th>
+            <th class="right" onclick="sortTable('validas','total')">Total ↕</th>
+            <th>Trim.</th>
+            <th>Archivo</th>
+            <th>Alertas</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-validas"></tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <span id="pag-validas-info">—</span>
+      <div class="pag-controls" id="pag-validas"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== EXCLUIDAS ==================== -->
+<section class="page" id="page-excluidas">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Documentos excluidos</h2>
+      <p class="page-subtitle">Cobros recibidos, abonos y documentos descartados. No se incluyen en totales.</p>
+    </div>
+  </div>
+
+  <div class="alert alert-blue">
+    <span class="alert-icon">ℹ</span>
+    <span class="alert-text">Estos documentos han sido detectados como cobros, abonos o documentos no contabilizables. Si alguno es incorrecto, cambia su estado en el Sheet.</span>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-header">
+      <span class="table-title">Excluidos</span>
+      <span class="table-count" id="count-excluidas">0 documentos</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Remitente</th>
+            <th>Tipo</th>
+            <th>Motivo exclusión</th>
+            <th class="right">Importe</th>
+            <th>Archivo</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-excluidas"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== DOCTORES ==================== -->
+<section class="page" id="page-doctores">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Doctores y autónomos</h2>
+      <p class="page-subtitle">Facturas con retención IRPF. Datos clave para el Modelo 111.</p>
+    </div>
+    <button class="btn btn-primary" onclick="exportCSV('doctores')">↓ Exportar CSV Modelo 111</button>
+  </div>
+
+  <div id="alertas-doctores-container"></div>
+
+  <div class="filters-bar">
+    <span class="filters-label">Filtrar:</span>
+    <select id="filter-doc-trim" onchange="renderDoctores()">
+      <option value="">Todos los trimestres</option>
+      <option value="Q1-2025">Q1-2025</option>
+      <option value="Q2-2025">Q2-2025</option>
+      <option value="Q3-2025">Q3-2025</option>
+      <option value="Q4-2025">Q4-2025</option>
+    </select>
+    <input type="text" id="filter-doc-search" placeholder="Buscar doctor..." oninput="renderDoctores()">
+  </div>
+
+  <div id="doctores-container"></div>
+</section>
+
+<!-- ==================== TRIMESTRES ==================== -->
+<section class="page" id="page-trimestres">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Resumen trimestral</h2>
+      <p class="page-subtitle">Totales por trimestre. Datos de referencia para modelos fiscales (validar con gestoría).</p>
+    </div>
+  </div>
+
+  <div class="alert alert-orange">
+    <span class="alert-icon">⚠</span>
+    <span class="alert-text">Los importes de IVA soportado y gastos deducibles deben ser validados por la gestoría antes de usarlos en declaraciones fiscales.</span>
+  </div>
+
+  <div class="trimestre-grid" id="trim-all"></div>
+
+  <!-- ALQUILER SUMMARY -->
+  <div class="section">
+    <div class="section-title">Retenciones alquiler — Modelo 115</div>
+    <div class="table-wrap">
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Trimestre</th>
+              <th class="right">Base alquiler</th>
+              <th class="right">Retención 19%</th>
+              <th class="right">Total pagado</th>
+              <th>Archivo factura</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-alquiler"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CATEGORÍAS ==================== -->
+<section class="page" id="page-categorias">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Gastos por categoría</h2>
+      <p class="page-subtitle">Distribución de gastos confirmados por categoría fiscal</p>
+    </div>
+  </div>
+
+  <div class="filters-bar">
+    <span class="filters-label">Período:</span>
+    <select id="filter-cat-trim" onchange="renderCategorias()">
+      <option value="">Todo el año</option>
+      <option value="Q1-2025">Q1-2025</option>
+      <option value="Q2-2025">Q2-2025</option>
+      <option value="Q3-2025">Q3-2025</option>
+      <option value="Q4-2025">Q4-2025</option>
+    </select>
+  </div>
+
+  <div class="table-wrap" style="margin-bottom:24px">
+    <div class="table-header">
+      <span class="table-title">Distribución de gastos</span>
+      <span class="table-count" id="cat-total-label">Total: —</span>
+    </div>
+    <div style="padding:20px">
+      <div class="cat-bar" id="cat-bars"></div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Categoría</th>
+            <th class="right">N.º facturas</th>
+            <th class="right">Base total</th>
+            <th class="right">% del total</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-categorias"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== BUSCADOR ==================== -->
+<section class="page" id="page-buscar">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Buscador</h2>
+      <p class="page-subtitle">Busca en todas las facturas, incluyendo excluidas y pendientes</p>
+    </div>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" class="search-input" id="global-search"
+           placeholder="Buscar por proveedor, NIF, número de factura, concepto..."
+           oninput="globalSearch()">
+    <button class="btn" onclick="globalSearch()">Buscar</button>
+  </div>
+
+  <div id="search-results">
+    <div class="empty">
+      <p>Introduce un término de búsqueda para encontrar facturas</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== DESCARGAS ==================== -->
+<section class="page" id="page-descargas">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Descargas</h2>
+      <p class="page-subtitle">Exporta los datos en formato CSV para la gestoría o para importar en otros sistemas</p>
+    </div>
+  </div>
+
+  <div class="download-grid">
+    <div class="download-card">
+      <h3>Todas las facturas válidas</h3>
+      <p>CSV completo con todas las facturas de cargo confirmadas. Incluye todos los campos.</p>
+      <button class="btn btn-primary" onclick="exportCSV('validas')">↓ Descargar CSV completo</button>
+    </div>
+    <div class="download-card">
+      <h3>Doctores — Modelo 111</h3>
+      <p>IRPF retenido a autónomos/profesionales. Datos para el Modelo 111 trimestral.</p>
+      <button class="btn btn-primary" onclick="exportCSV('modelo111')">↓ Descargar Modelo 111</button>
+    </div>
+    <div class="download-card">
+      <h3>Alquiler — Modelo 115</h3>
+      <p>Retenciones por arrendamiento de local. Datos para el Modelo 115 trimestral.</p>
+      <button class="btn btn-primary" onclick="exportCSV('modelo115')">↓ Descargar Modelo 115</button>
+    </div>
+    <div class="download-card">
+      <h3>Pendientes de revisión</h3>
+      <p>Lista de documentos que requieren validación antes de ser procesados fiscalmente.</p>
+      <button class="btn" onclick="exportCSV('pendientes')">↓ Descargar pendientes</button>
+    </div>
+    <div class="download-card">
+      <h3>Resumen trimestral</h3>
+      <p>Totales por trimestre y categoría. Vista consolidada para la gestoría.</p>
+      <button class="btn" onclick="exportCSV('trimestral')">↓ Descargar resumen</button>
+    </div>
+    <div class="download-card">
+      <h3>Excluidos (cobros/abonos)</h3>
+      <p>Documentos detectados como cobros recibidos, abonos o no contabilizables.</p>
+      <button class="btn" onclick="exportCSV('excluidas')">↓ Descargar excluidos</button>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<!-- MODAL DETALLE -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Detalle de factura</h3>
+      <button class="btn" onclick="closeModal()">✕ Cerrar</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATOS DE EJEMPLO (reemplazar con carga desde JSON externo)
+// Para actualizar: exportar desde Google Sheets como JSON
+// y subir a GitHub junto al HTML
+// ============================================================
+const DATOS_EJEMPLO = {
+  actualizacion: "18/01/2025 06:15h",
+  facturas: [
+    { id:"FAC-2025-00001", estado:"VÁLIDA", tipo:"CARGO", proveedor:"Dental Supply SL", nif:"B12345678", fecha_emision:"2025-01-15", fecha_recepcion:"2025-01-16", num_factura:"F-0001/25", concepto:"Material ortodoncia", categoria:"Material_Clinico", base:1033.06, iva_pct:21, iva:216.94, irpf_pct:0, irpf:0, total:1250.00, trimestre:"Q1-2025", año:2025, drive_url:"#", email_origen:"facturacion@dentalsupply.es", alerta:"" },
+    { id:"FAC-2025-00002", estado:"VÁLIDA", tipo:"CARGO", proveedor:"Dr. García Ruiz", nif:"12345678A", fecha_emision:"2025-02-01", fecha_recepcion:"2025-02-01", num_factura:"A-2025-15", concepto:"Honorarios odontología febrero", categoria:"Doctores_Autonomos", base:2500.00, iva_pct:0, iva:0, irpf_pct:15, irpf:375.00, total:2125.00, trimestre:"Q1-2025", año:2025, drive_url:"#", email_origen:"garcia@drgarcia.com", alerta:"" },
+    { id:"FAC-2025-00003", estado:"VÁLIDA", tipo:"CARGO", proveedor:"Arrendador Local SL", nif:"B87654321", fecha_emision:"2025-03-01", fecha_recepcion:"2025-03-02", num_factura:"R-2025-03", concepto:"Alquiler local clínica marzo 2025", categoria:"Alquiler", base:1500.00, iva_pct:0, iva:0, irpf_pct:19, irpf:285.00, total:1215.00, trimestre:"Q1-2025", año:2025, drive_url:"#", email_origen:"contabilidad@arrendador.com", alerta:"" },
+    { id:"FAC-2025-00004", estado:"EXCLUIDA", tipo:"COBRO_RECIBIDO", proveedor:"Financiera Salud", nif:"A11111111", fecha_emision:"2025-03-20", fecha_recepcion:"2025-03-21", num_factura:"LIQ-456", concepto:"Liquidación cuotas pacientes", categoria:"Excluido", base:3200.00, iva_pct:0, iva:0, irpf_pct:0, irpf:0, total:3200.00, trimestre:"Q1-2025", año:2025, drive_url:"#", email_origen:"noreply@financierasalud.com", alerta:"Cobro recibido detectado: 'abono en cuenta'" },
+    { id:"FAC-2025-00005", estado:"PENDIENTE_REVISION", tipo:"DUDOSO", proveedor:"Desconocido", nif:"", fecha_emision:"", fecha_recepcion:"2025-04-10", num_factura:"", concepto:"Documento sin identificar", categoria:"Pendiente_Clasificar", base:0, iva_pct:0, iva:0, irpf_pct:0, irpf:0, total:0, trimestre:"Q2-2025", año:2025, drive_url:"#", email_origen:"info@clinicavecina.com", alerta:"Sin NIF, sin número de factura" },
+    { id:"FAC-2025-00006", estado:"VÁLIDA", tipo:"CARGO", proveedor:"Laboratorio Protésico Martín", nif:"B55544433", fecha_emision:"2025-04-05", fecha_recepcion:"2025-04-06", num_factura:"LP-2025-089", concepto:"Coronas porcelana x3", categoria:"Laboratorio_Protetico", base:720.00, iva_pct:21, iva:151.20, irpf_pct:0, irpf:0, total:871.20, trimestre:"Q2-2025", año:2025, drive_url:"#", email_origen:"lab@martinprotesico.com", alerta:"" },
+    { id:"FAC-2025-00007", estado:"VÁLIDA", tipo:"CARGO", proveedor:"Iberdrola SA", nif:"A95075578", fecha_emision:"2025-01-28", fecha_recepcion:"2025-01-29", num_factura:"IBE-2025-11234", concepto:"Factura electricidad enero 2025", categoria:"Suministros", base:312.45, iva_pct:21, iva:65.61, irpf_pct:0, irpf:0, total:378.06, trimestre:"Q1-2025", año:2025, drive_url:"#", email_origen:"facturas@iberdrola.es", alerta:"" },
+    { id:"FAC-2025-00008", estado:"VÁLIDA", tipo:"CARGO", proveedor:"Gestoría López & Asociados", nif:"B22233344", fecha_emision:"2025-01-31", fecha_recepcion:"2025-02-01", num_factura:"GLA-2025-001", concepto:"Servicios gestoría Q4 2024", categoria:"Gestoria_Asesoria", base:500.00, iva_pct:21, iva:105.00, irpf_pct:15, irpf:75.00, total:530.00, trimestre:"Q1-2025", año:2025, drive_url:"#", email_origen:"facturas@gestorialopez.com", alerta:"" },
+    { id:"FAC-2025-00009", estado:"DUPLICADA", tipo:"CARGO", proveedor:"Dental Supply SL", nif:"B12345678", fecha_emision:"2025-01-15", fecha_recepcion:"2025-01-20", num_factura:"F-0001/25", concepto:"Material ortodoncia", categoria:"Material_Clinico", base:1033.06, iva_pct:21, iva:216.94, irpf_pct:0, irpf:0, total:1250.00, trimestre:"Q1-2025", año:2025, drive_url:"#", email_origen:"info@dentalsupply.es", alerta:"Duplicado de FAC-2025-00001" },
+    { id:"FAC-2025-00010", estado:"PENDIENTE_REVISION", tipo:"DUDOSO", proveedor:"Clínica Equipos SL", nif:"B33344455", fecha_emision:"2025-05-10", fecha_recepcion:"2025-05-11", num_factura:"", concepto:"Presupuesto equipo radiología", categoria:"Equipamiento", base:8500.00, iva_pct:21, iva:1785.00, irpf_pct:0, irpf:0, total:10285.00, trimestre:"Q2-2025", año:2025, drive_url:"#", email_origen:"ventas@clinicaequipos.com", alerta:"Presupuesto, no factura definitiva" }
+  ]
+};
+
+// ============================================================
+// ESTADO DE LA APP
+// ============================================================
+let state = {
+  datos: DATOS_EJEMPLO,
+  sortField: {},
+  sortDir: {},
+  pages: { validas: 1, pendientes: 1 },
+  perPage: 15
+};
+
+// ============================================================
+// CARGA DE DATOS
+// ============================================================
+async function loadData() {
+  // Intentar cargar datos.json externo (si existe en el mismo repo)
+  try {
+    const res = await fetch('./datos.json?t=' + Date.now());
+    if (res.ok) {
+      state.datos = await res.json();
+      document.getElementById('resumen-fecha').textContent =
+        'Datos actualizados: ' + (state.datos.actualizacion || 'desconocido');
+    }
+  } catch(e) {
+    // Usar datos de ejemplo si no hay JSON externo
+    state.datos = DATOS_EJEMPLO;
+  }
+  renderAll();
+}
+
+function renderAll() {
+  renderStats();
+  renderAlerts();
+  renderRecientes();
+  renderTrimestreCards();
+  renderDoctores();
+  renderCategorias();
+  renderTable('validas');
+  renderTable('pendientes');
+  renderTable('excluidas');
+  renderAlquiler();
+  document.getElementById('last-update-text').textContent =
+    state.datos.actualizacion ? 'Actualizado: ' + state.datos.actualizacion : '';
+}
+
+// ============================================================
+// STATS
+// ============================================================
+function renderStats() {
+  const f = state.datos.facturas;
+  const validas = f.filter(x => x.estado === 'VÁLIDA');
+  const pendientes = f.filter(x => x.estado === 'PENDIENTE_REVISION');
+  const alertas = f.filter(x => x.alerta && x.estado !== 'EXCLUIDA');
+
+  const totalBase = validas.reduce((s,x) => s + (x.base||0), 0);
+  const totalIRPF = validas.reduce((s,x) => s + (x.irpf||0), 0);
+
+  document.getElementById('stat-total').textContent = fmt(totalBase);
+  document.getElementById('stat-total-sub').textContent = validas.length + ' facturas registradas';
+  document.getElementById('stat-pendientes').textContent = pendientes.length;
+  document.getElementById('stat-irpf').textContent = fmt(totalIRPF);
+  document.getElementById('stat-alertas').textContent = alertas.length;
+
+  document.getElementById('badge-pendientes').textContent = pendientes.length;
+  document.getElementById('badge-validas').textContent = validas.length;
+
+  const alertasDoctores = f.filter(x => x.categoria==='Doctores_Autonomos' && x.irpf_pct===0 && x.estado==='VÁLIDA');
+  document.getElementById('badge-alertas-doc').textContent = alertasDoctores.length || '';
+  document.getElementById('badge-alertas-doc').style.display = alertasDoctores.length ? '' : 'none';
+}
+
+// ============================================================
+// ALERTS BANNER
+// ============================================================
+function renderAlerts() {
+  const f = state.datos.facturas;
+  const container = document.getElementById('alerts-container');
+  container.innerHTML = '';
+
+  const pendientes = f.filter(x => x.estado === 'PENDIENTE_REVISION');
+  const docSinIRPF = f.filter(x => x.categoria === 'Doctores_Autonomos' && x.irpf_pct === 0 && x.estado === 'VÁLIDA');
+  const duplicados = f.filter(x => x.estado === 'DUPLICADA');
+
+  if (pendientes.length > 0) {
+    container.innerHTML += `<div class="alert alert-red"><span class="alert-icon">⚠</span><span class="alert-text"><strong>${pendientes.length} documentos pendientes de revisión</strong> no están incluidos en los totales fiscales.</span><span class="alert-close" onclick="this.parentElement.remove()">×</span></div>`;
+  }
+  if (docSinIRPF.length > 0) {
+    container.innerHTML += `<div class="alert alert-orange"><span class="alert-icon">⚠</span><span class="alert-text"><strong>${docSinIRPF.length} factura(s) de doctor sin retención IRPF.</strong> Verificar con la gestoría.</span><span class="alert-close" onclick="this.parentElement.remove()">×</span></div>`;
+  }
+  if (duplicados.length > 0) {
+    container.innerHTML += `<div class="alert alert-orange"><span class="alert-icon">⚠</span><span class="alert-text"><strong>${duplicados.length} duplicado(s) detectado(s).</strong> Revisar en la sección "Válidas".</span><span class="alert-close" onclick="this.parentElement.remove()">×</span></div>`;
+  }
+  if (pendientes.length === 0 && docSinIRPF.length === 0) {
+    container.innerHTML += `<div class="alert alert-green"><span class="alert-icon">✓</span><span class="alert-text">Todo correcto. No hay alertas pendientes.</span></div>`;
+  }
+}
+
+// ============================================================
+// RECIENTES
+// ============================================================
+function renderRecientes() {
+  const f = state.datos.facturas
+    .filter(x => x.estado !== 'EXCLUIDA')
+    .slice(-8).reverse();
+
+  document.getElementById('recientes-count').textContent = f.length + ' más recientes';
+  document.getElementById('tabla-recientes').innerHTML = f.map(fila =>
+    `<tr onclick="showDetail('${fila.id}')" style="cursor:pointer">
+      <td>${badgeEstado(fila.estado)}</td>
+      <td class="mono">${fila.fecha_recepcion || '—'}</td>
+      <td class="bold">${fila.proveedor}</td>
+      <td class="mono">${fila.num_factura || '—'}</td>
+      <td><span class="badge-cat">${catLabel(fila.categoria)}</span></td>
+      <td class="amount">${fila.total ? fmt(fila.total) : '—'}</td>
+      <td>${driveLink(fila.drive_url)}</td>
+    </tr>`
+  ).join('');
+}
+
+// ============================================================
+// TRIMESTRE CARDS
+// ============================================================
+function renderTrimestreCards() {
+  const f = state.datos.facturas.filter(x => x.estado === 'VÁLIDA');
+  const trims = [...new Set(f.map(x => x.trimestre))].sort();
+
+  // Current quarter
+  const current = trims[trims.length - 1] || 'Q1-2025';
+  const curFacturas = f.filter(x => x.trimestre === current);
+
+  const curentBase = curFacturas.reduce((s,x) => s+(x.base||0),0);
+  const currentIRPF = curFacturas.reduce((s,x) => s+(x.irpf||0),0);
+  const currentAlquiler = curFacturas.filter(x => x.categoria==='Alquiler').reduce((s,x) => s+(x.irpf||0),0);
+
+  document.getElementById('trim-current').innerHTML = `
+    <div class="trim-card">
+      <div class="trim-card-header">${current}</div>
+      <div class="trim-card-body">
+        <div class="trim-row"><span class="label">Total base gastos</span><span class="value highlight">${fmt(curentBase)}</span></div>
+        <div class="trim-row"><span class="label">N.º facturas válidas</span><span class="value">${curFacturas.length}</span></div>
+        <div class="trim-row"><span class="label">IRPF retenido total</span><span class="value warn">${fmt(currentIRPF)}</span></div>
+        <div class="trim-row"><span class="label">Retención alquiler</span><span class="value">${fmt(currentAlquiler)}</span></div>
+        <div class="trim-row"><span class="label">Retención doctores</span><span class="value">${fmt(currentIRPF - currentAlquiler)}</span></div>
+      </div>
+    </div>
+    <div class="trim-card">
+      <div class="trim-card-header" style="background:var(--blue)">Accesos rápidos gestoría</div>
+      <div class="trim-card-body">
+        <div class="trim-row"><span class="label">Modelo 111</span><span class="value"><button class="btn" style="padding:3px 10px;font-size:12px" onclick="exportCSV('modelo111')">↓ CSV</button></span></div>
+        <div class="trim-row"><span class="label">Modelo 115</span><span class="value"><button class="btn" style="padding:3px 10px;font-size:12px" onclick="exportCSV('modelo115')">↓ CSV</button></span></div>
+        <div class="trim-row"><span class="label">Ver en Sheet</span><span class="value"><a href="#" class="drive-link">Abrir ↗</a></span></div>
+        <div class="trim-row"><span class="label">Pendientes</span><span class="value">${state.datos.facturas.filter(x=>x.estado==='PENDIENTE_REVISION').length} documentos</span></div>
+      </div>
+    </div>`;
+}
+
+// ============================================================
+// RENDER TABLE GENÉRICA
+// ============================================================
+function renderTable(tipo) {
+  let filtro = {};
+  if (tipo === 'validas') filtro = { estado: ['VÁLIDA', 'DUPLICADA'] };
+  else if (tipo === 'pendientes') filtro = { estado: ['PENDIENTE_REVISION'] };
+  else if (tipo === 'excluidas') filtro = { estado: ['EXCLUIDA'] };
+
+  let filas = state.datos.facturas.filter(f => filtro.estado.includes(f.estado));
+
+  // Aplicar filtros de los selects
+  if (tipo === 'validas') {
+    const year = document.getElementById('filter-val-year')?.value;
+    const trim = document.getElementById('filter-val-trim')?.value;
+    const cat = document.getElementById('filter-val-cat')?.value;
+    const search = document.getElementById('filter-val-search')?.value?.toLowerCase();
+    if (year) filas = filas.filter(f => String(f.año) === year);
+    if (trim) filas = filas.filter(f => f.trimestre === trim);
+    if (cat) filas = filas.filter(f => f.categoria === cat);
+    if (search) filas = filas.filter(f =>
+      (f.proveedor||'').toLowerCase().includes(search) ||
+      (f.num_factura||'').toLowerCase().includes(search));
+  }
+
+  if (tipo === 'pendientes') {
+    const year = document.getElementById('filter-pend-year')?.value;
+    const trim = document.getElementById('filter-pend-trim')?.value;
+    const search = document.getElementById('filter-pend-search')?.value?.toLowerCase();
+    if (year) filas = filas.filter(f => String(f.año) === year);
+    if (trim) filas = filas.filter(f => f.trimestre?.startsWith(trim));
+    if (search) filas = filas.filter(f => (f.proveedor||'').toLowerCase().includes(search));
+  }
+
+  const countEl = document.getElementById('count-' + tipo);
+  if (countEl) countEl.textContent = filas.length + ' documentos';
+
+  const tbody = document.getElementById('tabla-' + tipo);
+  if (!tbody) return;
+
+  if (filas.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="11" class="empty" style="padding:24px;text-align:center;color:var(--text3)">No hay documentos que coincidan con los filtros seleccionados</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filas.map(f => {
+    if (tipo === 'validas' || tipo === 'pendientes') {
+      return `<tr onclick="showDetail('${f.id}')" style="cursor:pointer">
+        ${tipo==='validas' ? `<td class="mono" style="font-size:12px">${f.fecha_emision||'—'}</td>` : `<td>${f.id}</td><td class="mono">${f.fecha_recepcion||'—'}</td>`}
+        <td class="bold">${f.proveedor}</td>
+        ${tipo==='validas' ? `
+        <td class="mono">${f.num_factura||'—'}</td>
+        <td><span class="badge-cat">${catLabel(f.categoria)}</span></td>
+        <td class="amount">${fmt(f.base)}</td>
+        <td class="amount" style="color:var(--text3)">${f.iva ? fmt(f.iva) : '—'}</td>
+        <td class="amount" style="color:var(--accent-mid)">${f.irpf ? fmt(f.irpf) : '—'}</td>
+        <td class="amount">${fmt(f.total)}</td>
+        <td><small>${f.trimestre||'—'}</small></td>
+        <td>${driveLink(f.drive_url)}</td>
+        <td>${f.alerta ? `<span class="alert-badge">⚠ ${f.alerta.substring(0,30)}</span>` : f.estado==='DUPLICADA'?'<span class="badge-status badge-duplicada">Duplicado</span>':''}</td>
+        ` : `
+        <td>${f.tipo||'—'}</td>
+        <td style="color:var(--amber);font-size:12px">${(f.alerta||'').substring(0,50)}</td>
+        <td><small>${f.trimestre||'—'}</small></td>
+        <td class="amount">${f.total ? fmt(f.total) : '—'}</td>
+        <td>${driveLink(f.drive_url)}</td>
+        `}
+      </tr>`;
+    } else {
+      return `<tr>
+        <td class="mono">${f.fecha_recepcion||'—'}</td>
+        <td>${f.proveedor}</td>
+        <td>${badgeTipo(f.tipo)}</td>
+        <td style="font-size:12px;color:var(--amber)">${(f.alerta||'Excluido manualmente').substring(0,60)}</td>
+        <td class="amount">${fmt(f.total)}</td>
+        <td>${driveLink(f.drive_url)}</td>
+      </tr>`;
+    }
+  }).join('');
+}
+
+function filterTable(tipo) { renderTable(tipo); }
+
+// ============================================================
+// DOCTORES
+// ============================================================
+function renderDoctores() {
+  const f = state.datos.facturas.filter(x => x.estado==='VÁLIDA' && x.categoria==='Doctores_Autonomos');
+  const trimFilter = document.getElementById('filter-doc-trim')?.value;
+  const searchFilter = document.getElementById('filter-doc-search')?.value?.toLowerCase();
+
+  let filas = f;
+  if (trimFilter) filas = filas.filter(x => x.trimestre === trimFilter);
+  if (searchFilter) filas = filas.filter(x => (x.proveedor||'').toLowerCase().includes(searchFilter));
+
+  // Agrupar por doctor (NIF)
+  const porDoctor = {};
+  filas.forEach(f => {
+    const key = f.nif || f.proveedor;
+    if (!porDoctor[key]) porDoctor[key] = { nombre: f.proveedor, nif: f.nif, facturas: [] };
+    porDoctor[key].facturas.push(f);
+  });
+
+  // Alertas doctores
+  const alertasContainer = document.getElementById('alertas-doctores-container');
+  const sinIRPF = filas.filter(x => x.irpf_pct === 0);
+  alertasContainer.innerHTML = sinIRPF.length > 0 ?
+    `<div class="alert alert-red"><span class="alert-icon">⚠</span><span class="alert-text"><strong>${sinIRPF.length} factura(s) de doctor sin retención IRPF.</strong> Verificar con gestoría antes de presentar Modelo 111.</span></div>` : '';
+
+  const container = document.getElementById('doctores-container');
+
+  if (Object.keys(porDoctor).length === 0) {
+    container.innerHTML = `<div class="empty"><p>No hay facturas de doctores autónomos${trimFilter ? ' en ' + trimFilter : ''}</p></div>`;
+    return;
+  }
+
+  container.innerHTML = Object.entries(porDoctor).map(([key, doc]) => {
+    const totalBase = doc.facturas.reduce((s,x) => s+(x.base||0),0);
+    const totalIRPF = doc.facturas.reduce((s,x) => s+(x.irpf||0),0);
+    const totalPagar = doc.facturas.reduce((s,x) => s+(x.total||0),0);
+    const initials = doc.nombre.split(' ').filter(x=>x).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+    const alertaDoc = doc.facturas.some(x=>x.irpf_pct===0) ? '<span style="color:var(--red);font-size:12px">⚠ Sin retención en alguna factura</span>' : '';
+
+    const filasFact = doc.facturas.map(fac =>
+      `<tr>
+        <td class="mono">${fac.fecha_emision||'—'}</td>
+        <td class="mono">${fac.num_factura||'—'}</td>
+        <td>${fac.concepto||'—'}</td>
+        <td class="amount">${fmt(fac.base)}</td>
+        <td class="amount" style="color:var(--text3)">${fac.irpf_pct}%</td>
+        <td class="amount" style="color:var(--accent-mid)">${fmt(fac.irpf)}</td>
+        <td class="amount">${fmt(fac.total)}</td>
+        <td>${driveLink(fac.drive_url)}</td>
+        <td>${fac.irpf_pct===0 ? '<span class="alert-badge">⚠ Sin IRPF</span>' : ''}</td>
+      </tr>`
+    ).join('');
+
+    return `
+    <div class="doctor-card">
+      <div class="doctor-header" onclick="toggleDoctor('${key}')">
+        <div class="doctor-info">
+          <div class="doctor-avatar">${initials}</div>
+          <div>
+            <div class="doctor-name">${doc.nombre} ${alertaDoc}</div>
+            <div class="doctor-nif">NIF: ${doc.nif||'⚠ Sin NIF'} · ${doc.facturas.length} factura(s)</div>
+          </div>
+        </div>
+        <div class="doctor-totals">
+          <div class="dtotal"><div class="dl">Base total</div><div class="dv">${fmt(totalBase)}</div></div>
+          <div class="dtotal"><div class="dl">IRPF retenido</div><div class="dv irpf">${fmt(totalIRPF)}</div></div>
+          <div class="dtotal"><div class="dl">A pagar</div><div class="dv">${fmt(totalPagar)}</div></div>
+          <span style="font-size:18px;color:var(--text3);padding-left:8px">▾</span>
+        </div>
+      </div>
+      <div class="doctor-body" id="doc-body-${key.replace(/[^a-z0-9]/gi,'_')}">
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th><th>N.º Factura</th><th>Concepto</th>
+                <th class="right">Base</th><th class="right">IRPF%</th>
+                <th class="right">IRPF€</th><th class="right">A pagar</th>
+                <th>Archivo</th><th>Alerta</th>
+              </tr>
+            </thead>
+            <tbody>${filasFact}</tbody>
+          </table>
+        </div>
+        <div style="padding:12px 16px;background:var(--surface2);border-top:1px solid var(--border);display:flex;gap:12px;justify-content:flex-end">
+          <button class="btn" onclick="exportCSVDoctor('${key}')">↓ CSV este doctor</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleDoctor(key) {
+  const id = 'doc-body-' + key.replace(/[^a-z0-9]/gi,'_');
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('open');
+}
+
+// ============================================================
+// CATEGORÍAS
+// ============================================================
+function renderCategorias() {
+  const trimFilter = document.getElementById('filter-cat-trim')?.value;
+  let filas = state.datos.facturas.filter(x => x.estado==='VÁLIDA');
+  if (trimFilter) filas = filas.filter(x => x.trimestre === trimFilter);
+
+  const porCat = {};
+  filas.forEach(f => {
+    const cat = f.categoria || 'Pendiente_Clasificar';
+    if (!porCat[cat]) porCat[cat] = { count:0, total:0 };
+    porCat[cat].count++;
+    porCat[cat].total += (f.base||0);
+  });
+
+  const sorted = Object.entries(porCat).sort((a,b) => b[1].total - a[1].total);
+  const grandTotal = sorted.reduce((s,[,v]) => s+v.total, 0);
+
+  document.getElementById('cat-total-label').textContent = 'Total: ' + fmt(grandTotal);
+
+  document.getElementById('cat-bars').innerHTML = sorted.map(([cat, data]) => {
+    const pct = grandTotal > 0 ? (data.total/grandTotal*100).toFixed(1) : 0;
+    return `<div class="cat-row">
+      <span class="cat-name">${catLabel(cat)}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <span class="cat-amount">${fmt(data.total)}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('tabla-categorias').innerHTML = sorted.map(([cat, data]) => {
+    const pct = grandTotal > 0 ? (data.total/grandTotal*100).toFixed(1) : 0;
+    return `<tr>
+      <td><span class="badge-cat">${catLabel(cat)}</span></td>
+      <td class="right">${data.count}</td>
+      <td class="amount">${fmt(data.total)}</td>
+      <td class="right" style="color:var(--text3)">${pct}%</td>
+    </tr>`;
+  }).join('');
+}
+
+// ============================================================
+// TRIMESTRES
+// ============================================================
+function renderTrimestreCards() {
+  const f = state.datos.facturas.filter(x => x.estado === 'VÁLIDA');
+  const trims = [...new Set(f.map(x => x.trimestre))].sort();
+
+  // Current section
+  const current = trims[trims.length - 1] || 'Q1-2025';
+  const curFact = f.filter(x => x.trimestre === current);
+  const curBase = curFact.reduce((s,x) => s+(x.base||0),0);
+  const curIRPF = curFact.reduce((s,x) => s+(x.irpf||0),0);
+  const curAlq = curFact.filter(x=>x.categoria==='Alquiler').reduce((s,x) => s+(x.irpf||0),0);
+  const curDoc = curFact.filter(x=>x.categoria==='Doctores_Autonomos').reduce((s,x) => s+(x.irpf||0),0);
+
+  document.getElementById('trim-current').innerHTML = `
+    <div class="trim-card">
+      <div class="trim-card-header">${current} — Trimestre actual</div>
+      <div class="trim-card-body">
+        <div class="trim-row"><span class="label">Total base gastos</span><span class="value highlight">${fmt(curBase)}</span></div>
+        <div class="trim-row"><span class="label">N.º facturas válidas</span><span class="value">${curFact.length}</span></div>
+        <div class="trim-row"><span class="label">IRPF total retenido</span><span class="value warn">${fmt(curIRPF)}</span></div>
+        <div class="trim-row"><span class="label">→ Modelo 115 (alquiler)</span><span class="value">${fmt(curAlq)}</span></div>
+        <div class="trim-row"><span class="label">→ Modelo 111 (doctores)</span><span class="value">${fmt(curDoc)}</span></div>
+      </div>
+    </div>
+    <div class="trim-card">
+      <div class="trim-card-header" style="background:var(--blue)">Acceso rápido gestoría</div>
+      <div class="trim-card-body">
+        <div class="trim-row"><span class="label">Modelo 111 CSV</span><span class="value"><button class="btn" style="padding:3px 10px;font-size:12px" onclick="exportCSV('modelo111')">↓ CSV</button></span></div>
+        <div class="trim-row"><span class="label">Modelo 115 CSV</span><span class="value"><button class="btn" style="padding:3px 10px;font-size:12px" onclick="exportCSV('modelo115')">↓ CSV</button></span></div>
+        <div class="trim-row"><span class="label">Pendientes</span><span class="value">${state.datos.facturas.filter(x=>x.estado==='PENDIENTE_REVISION').length} documentos</span></div>
+      </div>
+    </div>`;
+
+  // All trims section
+  document.getElementById('trim-all').innerHTML = trims.map(trim => {
+    const tf = f.filter(x => x.trimestre === trim);
+    const base = tf.reduce((s,x) => s+(x.base||0),0);
+    const irpf = tf.reduce((s,x) => s+(x.irpf||0),0);
+    return `<div class="trim-card">
+      <div class="trim-card-header">${trim}</div>
+      <div class="trim-card-body">
+        <div class="trim-row"><span class="label">Base gastos</span><span class="value highlight">${fmt(base)}</span></div>
+        <div class="trim-row"><span class="label">Facturas</span><span class="value">${tf.length}</span></div>
+        <div class="trim-row"><span class="label">IRPF retenido</span><span class="value warn">${fmt(irpf)}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderAlquiler() {
+  const f = state.datos.facturas.filter(x => x.estado==='VÁLIDA' && x.categoria==='Alquiler');
+  const trims = [...new Set(f.map(x => x.trimestre))].sort();
+
+  document.getElementById('tabla-alquiler').innerHTML = trims.map(trim => {
+    const tf = f.filter(x => x.trimestre === trim);
+    const base = tf.reduce((s,x) => s+(x.base||0),0);
+    const irpf = tf.reduce((s,x) => s+(x.irpf||0),0);
+    const total = tf.reduce((s,x) => s+(x.total||0),0);
+    return `<tr>
+      <td><strong>${trim}</strong></td>
+      <td class="amount">${fmt(base)}</td>
+      <td class="amount" style="color:var(--accent-mid)">${fmt(irpf)}</td>
+      <td class="amount">${fmt(total)}</td>
+      <td>${tf.map(x => driveLink(x.drive_url, 'Factura')).join(' ')}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" style="text-align:center;padding:16px;color:var(--text3)">No hay facturas de alquiler registradas</td></tr>';
+}
+
+// ============================================================
+// BUSCADOR GLOBAL
+// ============================================================
+function globalSearch() {
+  const q = document.getElementById('global-search').value.toLowerCase().trim();
+  if (!q) {
+    document.getElementById('search-results').innerHTML = '<div class="empty"><p>Introduce un término de búsqueda</p></div>';
+    return;
+  }
+
+  const resultados = state.datos.facturas.filter(f =>
+    (f.proveedor||'').toLowerCase().includes(q) ||
+    (f.nif||'').toLowerCase().includes(q) ||
+    (f.num_factura||'').toLowerCase().includes(q) ||
+    (f.concepto||'').toLowerCase().includes(q) ||
+    (f.id||'').toLowerCase().includes(q)
+  );
+
+  if (resultados.length === 0) {
+    document.getElementById('search-results').innerHTML = '<div class="empty"><p>No se encontraron resultados para "' + q + '"</p></div>';
+    return;
+  }
+
+  document.getElementById('search-results').innerHTML = `
+    <div class="table-wrap">
+      <div class="table-header">
+        <span class="table-title">Resultados para "${q}"</span>
+        <span class="table-count">${resultados.length} coincidencias</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Estado</th><th>Fecha</th><th>Proveedor</th><th>N.º Factura</th><th>Categoría</th><th class="right">Total</th><th>Archivo</th></tr></thead>
+          <tbody>${resultados.map(f => `
+            <tr onclick="showDetail('${f.id}')" style="cursor:pointer">
+              <td>${badgeEstado(f.estado)}</td>
+              <td class="mono">${f.fecha_emision||'—'}</td>
+              <td class="bold">${f.proveedor}</td>
+              <td class="mono">${f.num_factura||'—'}</td>
+              <td><span class="badge-cat">${catLabel(f.categoria)}</span></td>
+              <td class="amount">${f.total ? fmt(f.total) : '—'}</td>
+              <td>${driveLink(f.drive_url)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+// ============================================================
+// DETALLE MODAL
+// ============================================================
+function showDetail(id) {
+  const f = state.datos.facturas.find(x => x.id === id);
+  if (!f) return;
+
+  document.getElementById('modal-title').textContent = f.proveedor + ' · ' + (f.num_factura||'Sin número');
+  document.getElementById('modal-body').innerHTML = `
+    <div>${badgeEstado(f.estado)} ${badgeTipo(f.tipo)}</div>
+    <br>
+    ${detail('Proveedor', f.proveedor)}
+    ${detail('NIF', f.nif || '⚠ No detectado')}
+    ${detail('N.º Factura', f.num_factura || '—')}
+    ${detail('Concepto', f.concepto || '—')}
+    ${detail('Fecha emisión', f.fecha_emision || '—')}
+    ${detail('Fecha recepción', f.fecha_recepcion || '—')}
+    ${detail('Trimestre', f.trimestre)}
+    <div style="border-top:2px solid var(--border);margin:12px 0"></div>
+    ${detail('Base imponible', fmt(f.base), true)}
+    ${detail('IVA (' + f.iva_pct + '%)', fmt(f.iva))}
+    ${detail('IRPF retenido (' + f.irpf_pct + '%)', fmt(f.irpf), false, f.irpf_pct > 0)}
+    ${detail('TOTAL FACTURA', fmt(f.total), true)}
+    <div style="border-top:2px solid var(--border);margin:12px 0"></div>
+    ${detail('Categoría', catLabel(f.categoria))}
+    ${detail('Email origen', f.email_origen || '—')}
+    ${detail('Alerta', f.alerta || 'Ninguna')}
+    <div style="margin-top:16px">
+      <a href="${f.drive_url}" target="_blank" class="btn btn-primary">📁 Ver en Drive ↗</a>
+    </div>`;
+
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+}
+
+function detail(label, value, bold=false, highlight=false) {
+  const style = bold ? 'font-weight:600' : '';
+  const color = highlight ? 'color:var(--accent-mid)' : '';
+  return `<div class="detail-row"><span class="dl">${label}</span><span class="dv" style="${style};${color}">${value}</span></div>`;
+}
+
+// ============================================================
+// EXPORTACIONES CSV
+// ============================================================
+function exportCSV(tipo) {
+  let filas, headers, nombre;
+
+  if (tipo === 'validas') {
+    filas = state.datos.facturas.filter(x => x.estado==='VÁLIDA');
+    headers = ['ID','Estado','Proveedor','NIF','Fecha_Emision','Num_Factura','Concepto','Categoria','Base','IVA_pct','IVA','IRPF_pct','IRPF','Total','Trimestre','Enlace_Drive'];
+    nombre = 'facturas_validas';
+  } else if (tipo === 'pendientes') {
+    filas = state.datos.facturas.filter(x => x.estado==='PENDIENTE_REVISION');
+    headers = ['ID','Fecha_Recepcion','Proveedor','Tipo','Motivo','Trimestre','Total_Aprox'];
+    nombre = 'facturas_pendientes';
+  } else if (tipo === 'excluidas') {
+    filas = state.datos.facturas.filter(x => x.estado==='EXCLUIDA');
+    headers = ['ID','Fecha_Recepcion','Proveedor','Tipo','Motivo_Exclusion','Total','Enlace_Drive'];
+    nombre = 'facturas_excluidas';
+  } else if (tipo === 'modelo111') {
+    filas = state.datos.facturas.filter(x => x.estado==='VÁLIDA' && x.irpf > 0 && x.categoria==='Doctores_Autonomos');
+    headers = ['ID','Proveedor','NIF','Fecha','Num_Factura','Concepto','Base','IRPF_pct','IRPF_Retenido','Total','Trimestre'];
+    nombre = 'modelo_111_IRPF_profesionales';
+  } else if (tipo === 'modelo115') {
+    filas = state.datos.facturas.filter(x => x.estado==='VÁLIDA' && x.categoria==='Alquiler');
+    headers = ['ID','Proveedor','NIF','Fecha','Num_Factura','Concepto','Base','IRPF_pct','IRPF_Retenido','Total','Trimestre'];
+    nombre = 'modelo_115_IRPF_alquiler';
+  } else if (tipo === 'trimestral') {
+    const f = state.datos.facturas.filter(x => x.estado==='VÁLIDA');
+    const trims = [...new Set(f.map(x => x.trimestre))].sort();
+    filas = trims.map(t => {
+      const tf = f.filter(x => x.trimestre===t);
+      return { trimestre: t, n_facturas: tf.length, base: tf.reduce((s,x)=>s+x.base,0), irpf: tf.reduce((s,x)=>s+x.irpf,0) };
+    });
+    headers = ['Trimestre','N_Facturas','Base_Total','IRPF_Total'];
+    nombre = 'resumen_trimestral';
+  } else return;
+
+  const csv = [headers.join(','), ...filas.map(f => {
+    if (tipo==='trimestral') return [f.trimestre, f.n_facturas, f.base, f.irpf].join(',');
+    return headers.map(h => {
+      const key = h.toLowerCase();
+      const val = f[key] !== undefined ? f[key] : '';
+      return typeof val === 'string' && val.includes(',') ? `"${val}"` : val;
+    }).join(',');
+  })].join('\n');
+
+  const blob = new Blob(['\uFEFF'+csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nombre + '_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportCSVDoctor(nif) {
+  const filas = state.datos.facturas.filter(x => x.nif === nif && x.estado==='VÁLIDA');
+  const headers = ['ID','Proveedor','NIF','Fecha','Num_Factura','Concepto','Base','IRPF_pct','IRPF','Total','Trimestre'];
+  const csv = [headers.join(','), ...filas.map(f =>
+    [f.id, f.proveedor, f.nif, f.fecha_emision, f.num_factura, f.concepto, f.base, f.irpf_pct, f.irpf, f.total, f.trimestre].join(',')
+  )].join('\n');
+  const blob = new Blob(['\uFEFF'+csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'doctor_' + nif + '_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function showPage(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page)?.classList.add('active');
+  el?.classList.add('active');
+
+  // Re-render on navigation
+  if (page === 'categorias') renderCategorias();
+  if (page === 'doctores') renderDoctores();
+  if (page === 'trimestres') { renderTrimestreCards(); renderAlquiler(); }
+  if (page === 'validas') renderTable('validas');
+  if (page === 'pendientes') renderTable('pendientes');
+  if (page === 'excluidas') renderTable('excluidas');
+}
+
+function fmt(n) {
+  if (n === null || n === undefined || n === '') return '—';
+  return new Intl.NumberFormat('es-ES', { style:'currency', currency:'EUR', minimumFractionDigits:2 }).format(n);
+}
+
+function badgeEstado(estado) {
+  const map = {
+    'VÁLIDA': 'badge-valida', 'PENDIENTE_REVISION': 'badge-pendiente',
+    'EXCLUIDA': 'badge-excluida', 'DUPLICADA': 'badge-duplicada', 'DUDOSA': 'badge-dudosa'
+  };
+  return `<span class="badge-status ${map[estado]||'badge-dudosa'}">${estado?.replace('_',' ')}</span>`;
+}
+
+function badgeTipo(tipo) {
+  if (!tipo) return '';
+  const map = { 'CARGO':'badge-valida','COBRO_RECIBIDO':'badge-excluida','ABONO':'badge-excluida','DUDOSO':'badge-dudosa' };
+  return `<span class="badge-status ${map[tipo]||'badge-dudosa'}">${tipo.replace('_',' ')}</span>`;
+}
+
+function catLabel(cat) {
+  const map = {
+    'Material_Clinico':'Material Clínico','Laboratorio_Protetico':'Laboratorio Protésico',
+    'Doctores_Autonomos':'Doctores Autónomos','Alquiler':'Alquiler','Suministros':'Suministros',
+    'Software':'Software','Seguros':'Seguros','Formacion':'Formación','Mantenimiento':'Mantenimiento',
+    'Publicidad_Marketing':'Publicidad','Bancos_Comisiones':'Bancos','Equipamiento':'Equipamiento',
+    'Limpieza':'Limpieza','Gestoria_Asesoria':'Gestoría','Otros_Gastos':'Otros',
+    'Pendiente_Clasificar':'Pendiente','Excluido':'Excluido'
+  };
+  return map[cat] || cat || '—';
+}
+
+function driveLink(url, label='📁') {
+  if (!url || url === '#') return '<span style="color:var(--text3);font-size:12px">—</span>';
+  return `<a href="${url}" target="_blank" class="drive-link">${label} ↗</a>`;
+}
+
+function sortTable(tipo, field) {
+  if (state.sortField[tipo] === field) {
+    state.sortDir[tipo] = state.sortDir[tipo] === 'asc' ? 'desc' : 'asc';
+  } else {
+    state.sortField[tipo] = field;
+    state.sortDir[tipo] = 'asc';
+  }
+  state.datos.facturas.sort((a,b) => {
+    const dir = state.sortDir[tipo] === 'asc' ? 1 : -1;
+    if (a[field] < b[field]) return -dir;
+    if (a[field] > b[field]) return dir;
+    return 0;
+  });
+  renderTable(tipo);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+loadData();
+</script>
+</body>
+</html>
